@@ -1,11 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { detectCategory } from "@/lib/agent";
 
-const AREAS = ["Lekki", "Ikeja", "Yaba", "Surulere", "Victoria Island", "Gbagada"];
-const URGENCY = ["Emergency", "This week", "Flexible"];
-const AVAILABILITY = ["Today", "Tomorrow morning", "Tomorrow afternoon", "This weekend"];
 const SUGGESTIONS = [
   "Leaking kitchen tap",
   "AC not cooling",
@@ -13,52 +9,52 @@ const SUGGESTIONS = [
   "Washing machine won't drain",
 ];
 
-function promptFor(step, draft) {
-  if (step === 1) return `Got it — sounds like ${draft.category}. Where is the property?`;
-  if (step === 2) return "How urgent is it?";
-  if (step === 3) return "When can someone be available?";
-  return null;
-}
-
 export default function IntakeChat() {
   const [messages, setMessages] = useState([
     { role: "assistant", text: "Hi Ada 👋 What's broken or not working today?" },
   ]);
-  const [step, setStep] = useState(0);
-  const [draft, setDraft] = useState({
-    description: "",
-    category: "",
-    location: "",
-    urgency: "",
-    availability: "",
-  });
+  const [draft, setDraft] = useState({});
+  const [ready, setReady] = useState(false);
+  const [chips, setChips] = useState([]);
+  const [source, setSource] = useState("");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
 
-  function answer(value, patch) {
-    const nextDraft = { ...draft, ...patch };
-    const nextStep = step + 1;
-    setDraft(nextDraft);
-    setStep(nextStep);
-    setMessages((prev) => {
-      const next = [...prev, { role: "user", text: value }];
-      const prompt = promptFor(nextStep, nextDraft);
-      if (prompt) next.push({ role: "assistant", text: prompt });
-      return next;
-    });
-  }
+  async function send(value) {
+    const content = String(value || "").trim();
+    if (!content || busy) return;
 
-  function sendProblem() {
-    const value = text.trim();
-    if (!value) return;
-    const category = detectCategory(value);
+    const nextMessages = [...messages, { role: "user", text: content }];
+    setMessages(nextMessages);
     setText("");
-    answer(value, { description: value, category });
+    setBusy(true);
+    setError("");
+
+    try {
+      const res = await fetch("/api/intake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: nextMessages, draft }),
+      });
+      if (!res.ok) throw new Error("The assistant could not reply");
+      const data = await res.json();
+      setDraft(data.draft || {});
+      setReady(Boolean(data.ready));
+      setChips(data.suggestions || []);
+      setSource(data.source || "rules");
+      setMessages([...nextMessages, { role: "assistant", text: data.reply }]);
+    } catch (e) {
+      setError(e.message);
+      setMessages(nextMessages);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function createRequest() {
-    setBusy(true);
+    setCreating(true);
     setError("");
     try {
       const res = await fetch("/api/requests", {
@@ -71,9 +67,11 @@ export default function IntakeChat() {
       window.location.href = `/app/requests/${data.id}`;
     } catch (e) {
       setError(e.message);
-      setBusy(false);
+      setCreating(false);
     }
   }
+
+  const quickChips = messages.length === 1 ? SUGGESTIONS : chips;
 
   return (
     <div className="chat">
@@ -81,7 +79,7 @@ export default function IntakeChat() {
         <span className="mock-avatar" aria-hidden="true">AI</span>
         <div>
           <strong>Repair Assistant</strong>
-          <span>Prototype intake · rule-based</span>
+          <span>{source === "ai" ? "Live AI model" : source === "rules" ? "Offline rules" : "AI intake"}</span>
         </div>
         <span className="mock-live" aria-hidden="true" />
       </div>
@@ -92,9 +90,26 @@ export default function IntakeChat() {
             {m.text}
           </p>
         ))}
+        {busy && <p className="bubble ai">…</p>}
       </div>
 
-      {step === 0 && (
+      {error && <p className="form-error">{error}</p>}
+
+      {ready ? (
+        <div className="chat-summary">
+          <p className="structured-label">Structured request</p>
+          <div className="chips">
+            <span className="chip">{draft.category}</span>
+            <span className="chip">{draft.urgency}</span>
+            <span className="chip">{draft.location}</span>
+            <span className="chip">{draft.availability}</span>
+          </div>
+          <p className="chat-summary-text">{draft.description}</p>
+          <button type="button" className="btn btn-primary" onClick={createRequest} disabled={creating}>
+            {creating ? "Creating request…" : "Create request & find professionals"}
+          </button>
+        </div>
+      ) : (
         <div className="chat-input">
           <textarea
             className="input chat-textarea"
@@ -105,66 +120,21 @@ export default function IntakeChat() {
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                sendProblem();
+                send(text);
               }
             }}
           />
-          <div className="quick-chips">
-            {SUGGESTIONS.map((s) => (
-              <button key={s} type="button" className="chip chip-btn" onClick={() => setText(s)}>
-                {s}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="btn btn-primary" onClick={sendProblem} disabled={!text.trim()}>
-            Send
-          </button>
-        </div>
-      )}
-
-      {step === 1 && (
-        <div className="quick-chips chat-choices">
-          {AREAS.map((a) => (
-            <button key={a} type="button" className="chip chip-btn" onClick={() => answer(a, { location: a })}>
-              {a}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {step === 2 && (
-        <div className="quick-chips chat-choices">
-          {URGENCY.map((u) => (
-            <button key={u} type="button" className="chip chip-btn" onClick={() => answer(u, { urgency: u })}>
-              {u}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {step === 3 && (
-        <div className="quick-chips chat-choices">
-          {AVAILABILITY.map((a) => (
-            <button key={a} type="button" className="chip chip-btn" onClick={() => answer(a, { availability: a })}>
-              {a}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {step === 4 && (
-        <div className="chat-summary">
-          <p className="structured-label">Structured request</p>
-          <div className="chips">
-            <span className="chip">{draft.category}</span>
-            <span className="chip">{draft.urgency}</span>
-            <span className="chip">{draft.location}</span>
-            <span className="chip">{draft.availability}</span>
-          </div>
-          <p className="chat-summary-text">{draft.description}</p>
-          {error && <p className="form-error">{error}</p>}
-          <button type="button" className="btn btn-primary" onClick={createRequest} disabled={busy}>
-            {busy ? "Creating request…" : "Create request & find professionals"}
+          {quickChips.length > 0 && (
+            <div className="quick-chips">
+              {quickChips.map((s) => (
+                <button key={s} type="button" className="chip chip-btn" onClick={() => send(s)} disabled={busy}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+          <button type="button" className="btn btn-primary" onClick={() => send(text)} disabled={busy || !text.trim()}>
+            {busy ? "Thinking…" : "Send"}
           </button>
         </div>
       )}

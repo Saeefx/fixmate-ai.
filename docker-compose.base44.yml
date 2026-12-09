@@ -17,6 +17,8 @@ services:
       - BASE44_PREVIEW_MODE
       - NEXT_TELEMETRY_DISABLED=1
       - WATCHPACK_POLLING=true
+    env_file:
+      - /run/base44/app.env
     healthcheck:
       test:
         - CMD

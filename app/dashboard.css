@@ -3,19 +3,21 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
+  padding: 12px 0 4px;
+  background: linear-gradient(var(--surface) 74%, rgba(241, 239, 230, 0));
 }
 
-.app-top-inner {
+.app-top .app-top-inner {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 62px;
+  min-height: 58px;
   flex-wrap: wrap;
-  padding-top: 8px;
-  padding-bottom: 8px;
+  padding: 7px 10px 7px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 14px 34px -28px rgba(18, 20, 15, 0.55);
 }
 
 .brand-app {
@@ -293,8 +295,8 @@
 }
 
 .pill-booked {
-  background: #eaf1fd;
-  color: #2b5cb8;
+  background: #eef1ea;
+  color: #4a5044;
 }
 
 .pill-in_progress {
@@ -535,7 +537,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--brand);
   color: #fff;
   font-size: 13px;
   font-weight: 800;
@@ -700,7 +702,7 @@
 .input:focus {
   outline: none;
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(255, 106, 43, 0.14);
+  box-shadow: 0 0 0 3px rgba(23, 114, 74, 0.16);
 }
 
 .quote-form {
@@ -814,7 +816,7 @@
   place-items: center;
   padding: 32px 20px;
   background:
-    radial-gradient(700px 380px at 88% 0%, rgba(255, 106, 43, 0.12), transparent 62%),
+    radial-gradient(700px 380px at 88% 0%, rgba(23, 114, 74, 0.14), transparent 62%),
     var(--surface);
 }
 
@@ -886,6 +888,12 @@
   color: #8b97a9;
   border-top: 1px solid var(--line);
   padding-top: 12px;
+}
+
+@media (max-width: 759px) {
+  .app-top .app-top-inner {
+    border-radius: 22px;
+  }
 }
 
 @media (min-width: 760px) {

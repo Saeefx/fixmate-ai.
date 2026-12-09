@@ -51,6 +51,14 @@ const users = [
   "Skilled artisans",
 ];
 
+const jobs = [
+  { title: "Kitchen tap", price: "₦19,500", meta: "2 quotes" },
+  { title: "AC service", price: "₦32,500", meta: "Completed" },
+  { title: "Socket repair", price: "₦19,500", meta: "Booked" },
+  { title: "Sink unblock", price: "₦15,000", meta: "Completed" },
+  { title: "Wardrobe hinge", price: "₦12,000", meta: "Quotes in" },
+];
+
 function Icon({ name }) {
   const paths = {
     chat: "M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-5 4v-4A2.5 2.5 0 0 1 4 13.5z",
@@ -67,29 +75,36 @@ function Icon({ name }) {
   );
 }
 
+function Mark() {
+  return (
+    <span className="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14.7 6.3a4.5 4.5 0 0 0 5.9 5.9L13 19.9a2.5 2.5 0 0 1-3.5-3.5z" />
+        <path d="M4 4l4.2 4.2M9.6 9.6l-2.3 2.3" />
+      </svg>
+    </span>
+  );
+}
+
 export default function Home() {
   return (
     <main>
       <header className="site-header">
-        <div className="wrap header-inner">
+        <div className="header-inner">
           <a className="brand" href="#top" aria-label="FixMate AI home">
-            <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14.7 6.3a4.5 4.5 0 0 0 5.9 5.9L13 19.9a2.5 2.5 0 0 1-3.5-3.5z" />
-                <path d="M4 4l4.2 4.2M9.6 9.6l-2.3 2.3" />
-              </svg>
-            </span>
+            <Mark />
             <span>
               FixMate <b>AI</b>
             </span>
           </a>
           <nav className="nav" aria-label="Primary">
-            <a href="#features">Features</a>
             <a href="#how">How it works</a>
+            <a href="#features">Features</a>
             <a href="#pros">For pros</a>
           </nav>
-          <a className="btn btn-primary btn-sm header-cta" href="/login">
-            Start a request
+          <a className="btn btn-dark btn-sm header-cta" href="/login">
+            Get started
+            <span className="btn-arrow" aria-hidden="true">↗</span>
           </a>
         </div>
       </header>
@@ -98,84 +113,108 @@ export default function Home() {
         <div className="wrap hero-inner">
           <div className="hero-copy">
             <p className="eyebrow">
-              <span className="dot" aria-hidden="true" /> AI-powered repair coordination
+              <span className="dot" aria-hidden="true" /> Free · No sign-up · Lagos &amp; Abuja
             </p>
-            <h1>
-              From repair problem
-              <br />
-              to the <em>right professional</em>.
+            <h1 className="hero-title">
+              <span className="line-1">Describe the repair.</span>
+              <span className="line-2">
+                Book the <em>right pro</em>.
+              </span>
             </h1>
             <p className="lede">
-              Finding a trustworthy artisan shouldn&apos;t feel like a gamble. FixMate AI turns a few plain
-              words into a structured request, matches you with relevant professionals and keeps the whole
-              repair transparent — from first quote to final receipt.
+              Say what&apos;s broken in plain words. FixMate AI turns it into a structured request, matches
+              verified professionals nearby and keeps every quote, booking and receipt in one place.
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary" href="/login">
                 Describe your repair
+                <span className="btn-arrow" aria-hidden="true">↗</span>
               </a>
               <a className="btn btn-ghost" href="#how">
                 See how it works
               </a>
             </div>
-            <ul className="hero-points">
-              <li>Real provider quotations</li>
-              <li>Human-approved decisions</li>
-              <li>No invented professionals</li>
-            </ul>
+            <p className="hero-caption">Comparing quotes? Open a request and see real prices.</p>
           </div>
 
-          <div className="hero-card" id="request" aria-label="Example repair intake">
-            <div className="mock-top">
-              <span className="mock-avatar" aria-hidden="true">AI</span>
-              <div>
-                <strong>Repair Assistant</strong>
-                <span>Listening for details…</span>
+          <div className="hero-visual" aria-label="Example repair request with quotes">
+            <span className="hero-glow" aria-hidden="true" />
+            <div className="phone">
+              <div className="phone-screen">
+                <div className="phone-head">
+                  <span className="phone-brand">
+                    <span className="mini-mark" aria-hidden="true">FM</span> FixMate
+                  </span>
+                  <span className="phone-chip">Quotes in</span>
+                </div>
+                <p className="phone-title">Kitchen tap dripping</p>
+                <p className="phone-sub">Lekki · Plumbing · Tomorrow</p>
+
+                <div className="quote-row best">
+                  <span>
+                    <b>Tunde Bakare</b>
+                    <i>4.8★ · Lekki</i>
+                  </span>
+                  <b>₦15,000</b>
+                </div>
+                <div className="quote-row">
+                  <span>
+                    <b>Emeka Nwosu</b>
+                    <i>4.5★ · Gbagada</i>
+                  </span>
+                  <b>₦18,500</b>
+                </div>
+                <div className="quote-row">
+                  <span>
+                    <b>Yusuf Bello</b>
+                    <i>4.6★ · Surulere</i>
+                  </span>
+                  <b>₦23,000</b>
+                </div>
+
+                <span className="phone-btn">Accept quote →</span>
+                <p className="phone-note">3 verified pros · prices they submitted</p>
               </div>
-              <span className="mock-live" aria-hidden="true" />
             </div>
 
-            <div className="mock-thread">
-              <p className="bubble user">
-                My kitchen tap has been dripping for two days and the cabinet under the sink is getting damp.
-              </p>
-              <p className="bubble ai">
-                Got it — a plumbing leak. Is the water still running, and can someone be home tomorrow
-                afternoon?
-              </p>
-              <p className="bubble user">Yes, tomorrow after 2pm works.</p>
+            <div className="float-card float-a">
+              <span className="float-icon" aria-hidden="true">✓</span>
+              <span>
+                <strong>Request sent</strong>
+                <span>Leaking kitchen tap · Lekki</span>
+              </span>
             </div>
-
-            <div className="structured">
-              <p className="structured-label">Structured request</p>
-              <div className="chips">
-                <span className="chip">Plumbing</span>
-                <span className="chip">Leak · Medium urgency</span>
-                <span className="chip">Tomorrow, 2–5pm</span>
-              </div>
-              <div className="matched">
-                <span className="matched-dot" aria-hidden="true" />
-                <p>
-                  <strong>3 plumbers matched</strong>
-                  <span>Rated, available nearby · real quotes only</span>
-                </p>
-              </div>
+            <div className="float-card float-b">
+              <span className="float-icon" aria-hidden="true">◎</span>
+              <span>
+                <strong>3 pros matched</strong>
+                <span>Verified near you</span>
+              </span>
+            </div>
+            <div className="float-card float-c">
+              <span className="float-icon" aria-hidden="true">✓</span>
+              <span>
+                <strong>Booked</strong>
+                <span>Tunde Bakare · Thu 10 Dec</span>
+              </span>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="strip" aria-label="What the platform handles">
-        <div className="wrap strip-inner">
-          <span>Intake</span>
-          <span aria-hidden="true">·</span>
-          <span>Matching</span>
-          <span aria-hidden="true">·</span>
-          <span>Quotations</span>
-          <span aria-hidden="true">·</span>
-          <span>Booking</span>
-          <span aria-hidden="true">·</span>
-          <span>Repair history</span>
+      <section className="ticker" aria-label="Recent jobs">
+        <h2>
+          <span>Any repair. Any naira budget.</span>
+          <b>Handled by the right pro.</b>
+        </h2>
+        <div className="ticker-track">
+          {jobs.map((j) => (
+            <div className="ticker-card" key={j.title}>
+              <span className="ticker-title">{j.title}</span>
+              <span className="ticker-price">{j.price}</span>
+              <span className="ticker-chip">{j.meta}</span>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -300,6 +339,7 @@ export default function Home() {
           </div>
           <a className="btn btn-dark" href="/login">
             Start a repair request
+            <span className="btn-arrow" aria-hidden="true">↗</span>
           </a>
         </div>
       </section>
@@ -307,12 +347,7 @@ export default function Home() {
       <footer className="site-footer">
         <div className="wrap footer-inner">
           <div className="brand brand-footer">
-            <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14.7 6.3a4.5 4.5 0 0 0 5.9 5.9L13 19.9a2.5 2.5 0 0 1-3.5-3.5z" />
-                <path d="M4 4l4.2 4.2M9.6 9.6l-2.3 2.3" />
-              </svg>
-            </span>
+            <Mark />
             <span>
               FixMate <b>AI</b>
             </span>

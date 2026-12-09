@@ -88,7 +88,7 @@ export default function Home() {
             <a href="#how">How it works</a>
             <a href="#pros">For pros</a>
           </nav>
-          <a className="btn btn-primary btn-sm header-cta" href="#request">
+          <a className="btn btn-primary btn-sm header-cta" href="/login">
             Start a request
           </a>
         </div>
@@ -111,7 +111,7 @@ export default function Home() {
               repair transparent — from first quote to final receipt.
             </p>
             <div className="hero-actions">
-              <a className="btn btn-primary" href="#request">
+              <a className="btn btn-primary" href="/login">
                 Describe your repair
               </a>
               <a className="btn btn-ghost" href="#how">
@@ -257,7 +257,7 @@ export default function Home() {
               Artisans get structured requests instead of vague messages, a dashboard for quotes and
               bookings, and a track record that builds trust with the next customer.
             </p>
-            <a className="btn btn-light" href="#request">
+            <a className="btn btn-light" href="/login">
               Join as a professional
             </a>
           </div>
@@ -298,7 +298,7 @@ export default function Home() {
             <h2>Your problem. The right professional. A smarter solution.</h2>
             <p>Start with a sentence — FixMate AI handles the rest of the coordination.</p>
           </div>
-          <a className="btn btn-dark" href="#request">
+          <a className="btn btn-dark" href="/login">
             Start a repair request
           </a>
         </div>

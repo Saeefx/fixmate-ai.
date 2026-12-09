@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./dashboard.css";
 
 export const metadata = {
   title: "FixMate AI — Your problem. The right professional.",

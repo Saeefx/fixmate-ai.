@@ -1,0 +1,35 @@
+services:
+  web:
+    image: node:20-bookworm-slim
+    working_dir: /workspace
+    command:
+      - sh
+      - -ec
+      - |
+        npm install --no-audit --no-fund
+        exec npm run dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ${BASE44_PROJECT_ROOT}:/workspace
+      - node_modules:/workspace/node_modules
+    environment:
+      - BASE44_PREVIEW_MODE
+      - NEXT_TELEMETRY_DISABLED=1
+      - WATCHPACK_POLLING=true
+    env_file:
+      - /run/base44/app.env
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    restart: on-failure
+
+volumes:
+  node_modules:
